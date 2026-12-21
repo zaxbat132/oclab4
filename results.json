@@ -1,0 +1,139 @@
+{
+  "pwd": "/home/ubuntu",
+  "system": "Ubuntu 26.04.1 LTS",
+  "kernel": "7.0.0-30-generic",
+  "device": "/cow",
+  "fs": "overlay",
+  "size": "2.0G",
+  "free": "1.4G",
+  "blocks": true,
+  "sudo": "sudo.ws",
+  "ids": {
+    "alice": 1002,
+    "bob": 1003,
+    "eva": 1004
+  },
+  "policy": {
+    "alice": "Matching Defaults entries for alice on ubuntu:\n    env_reset, mail_badpass, secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin, use_pty\n\nUser alice may run the following commands on ubuntu:\n    (ALL : ALL) ALL",
+    "bob": "User bob is not allowed to run sudo on ubuntu.",
+    "eva": "User eva is not allowed to run sudo on ubuntu."
+  },
+  "modes": {
+    ".": [
+      "alice",
+      "developers",
+      "755",
+      "drwxr-xr-x"
+    ],
+    "src": [
+      "alice",
+      "developers",
+      "775",
+      "drwxrwxr-x"
+    ],
+    "logs": [
+      "alice",
+      "developers",
+      "770",
+      "drwxrwx---"
+    ],
+    "public": [
+      "alice",
+      "developers",
+      "755",
+      "drwxr-xr-x"
+    ],
+    "tmp": [
+      "root",
+      "root",
+      "1777",
+      "drwxrwxrwt"
+    ]
+  },
+  "ino_project": 4210,
+  "access": {
+    "alice": {
+      "src": [
+        true,
+        true,
+        true
+      ],
+      "logs": [
+        true,
+        true,
+        true
+      ],
+      "public": [
+        true,
+        true,
+        true
+      ],
+      "tmp": [
+        true,
+        true,
+        true
+      ]
+    },
+    "bob": {
+      "src": [
+        true,
+        true,
+        true
+      ],
+      "logs": [
+        true,
+        true,
+        true
+      ],
+      "public": [
+        true,
+        true,
+        false
+      ],
+      "tmp": [
+        true,
+        true,
+        true
+      ]
+    },
+    "eva": {
+      "src": [
+        true,
+        true,
+        false
+      ],
+      "logs": [
+        false,
+        false,
+        false
+      ],
+      "public": [
+        true,
+        true,
+        false
+      ],
+      "tmp": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "sticky": {
+    "alice": "bob",
+    "bob": "eva",
+    "eva": "alice"
+  },
+  "system_tmp": [
+    "1777",
+    "drwxrwxrwt",
+    "root",
+    "root"
+  ],
+  "inode": "21835",
+  "soft_inode": "21836",
+  "kind": "ASCII text",
+  "bytes": "19",
+  "du": "12K",
+  "complete": true
+}

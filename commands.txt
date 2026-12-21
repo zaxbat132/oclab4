@@ -1,0 +1,750 @@
+
+1/6. Файловая система и свободное место
+
+=== Сеанс Bash, ubuntu ===
+$ whoami
+ubuntu
+[код 0]
+$ pwd
+/home/ubuntu
+[код 0]
+$ . /etc/os-release && echo "$PRETTY_NAME"
+Ubuntu 26.04.1 LTS
+[код 0]
+$ uname -r
+7.0.0-30-generic
+[код 0]
+$ df -hT /
+Filesystem     Type     Size  Used Avail Use% Mounted on
+/cow           overlay  2.0G  533M  1.4G  28% /
+[код 0]
+$ ls -la /
+total 2
+drwxr-xr-x   1 root root  260 Dec 21 11:19 .
+drwxr-xr-x   1 root root  260 Dec 21 11:19 ..
+drwx------   2 root root   40 Dec 21 11:19 .cache
+lrwxrwxrwx   1 root root    7 Apr 20  2026 bin -> usr/bin
+drwxr-xr-x   1 root root   50 Aug 26 06:27 boot
+dr-xr-xr-x   1 root root 2048 Aug 26 06:31 cdrom
+drwxr-xr-x  19 root root 4260 Dec 21 11:20 dev
+drwxr-xr-x   1 root root  680 Dec 21 11:44 etc
+drwxr-xr-x   1 root root   80 Dec 21 11:20 home
+lrwxrwxrwx   1 root root    7 Apr 20  2026 lib -> usr/lib
+lrwxrwxrwx   1 root root    9 Apr 20  2026 lib64 -> usr/lib64
+drwxr-xr-x   1 root root   60 Dec 21 11:19 media
+drwxr-xr-x   2 root root    3 Aug 26 05:27 mnt
+drwxr-xr-x   2 root root    3 Aug 26 05:27 opt
+dr-xr-xr-x 342 root root    0 Dec 21 11:19 proc
+drwxr-xr-x  18 root root  281 Aug 26 05:28 rofs
+drwx------   1 root root   80 Dec 21 11:22 root
+drwxr-xr-x  46 root root 1180 Dec 21 11:44 run
+lrwxrwxrwx   1 root root    8 Apr 20  2026 sbin -> usr/sbin
+drwxr-xr-x   1 root root   58 Aug 26 06:27 snap
+drwxr-xr-x   2 root root    3 Aug 26 05:27 srv
+dr-xr-xr-x  13 root root    0 Dec 21 11:19 sys
+drwxrwxrwt  15 root root  340 Dec 21 11:44 tmp
+drwxr-xr-x   1 root root  120 Aug 26 05:27 usr
+drwxr-xr-x   1 root root  200 Dec 21 11:20 var
+[код 0]
+$ lsblk -f
+NAME FSTYPE FSVER LABEL                    UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
+loop0
+     squash 4.0                                                                       0   100% /rofs
+loop1
+     squash 4.0                                                                                
+loop2
+     squash 4.0                                                                                
+loop3
+     squash 4.0                                                                       0   100% /snap/bare/5
+loop4
+     squash 4.0                                                                       0   100% /snap/core24/1643
+loop5
+     squash 4.0                                                                       0   100% /snap/desktop-security-center/151
+loop6
+     squash 4.0                                                                       0   100% /snap/firefox/8763
+loop7
+     squash 4.0                                                                       0   100% /snap/mesa-2404/1839
+loop8
+     squash 4.0                                                                       0   100% /snap/hwctl/123
+loop9
+     squash 4.0                                                                       0   100% /snap/gnome-46-2404/164
+loop10
+     squash 4.0                                                                       0   100% /snap/gtk-common-themes/1535
+loop11
+     squash 4.0                                                                       0   100% /snap/thunderbird/1228
+loop12
+     squash 4.0                                                                       0   100% /snap/ubuntu-desktop-bootstrap/665
+loop13
+     squash 4.0                                                                       0   100% /snap/firmware-updater/226
+loop14
+     squash 4.0                                                                       0   100% /snap/snapd/27710
+loop15
+     squash 4.0                                                                       0   100% /snap/snapd-desktop-integration/391
+loop16
+     squash 4.0                                                                       0   100% /snap/prompting-client/222
+loop17
+     squash 4.0                                                                       0   100% /snap/snap-store/1390
+sda                                                                                            
+├─sda1
+│                                                                                              
+└─sda2
+     ext4   1.0                            [UUID скрыт]                
+sr0  iso966 Jolie Ubuntu 26.04.1 LTS amd64 2026-08-26-06-31-43-00                     0   100% /cdrom
+[код 0]
+$ df -hT
+Filesystem     Type     Size  Used Avail Use% Mounted on
+tmpfs          tmpfs    392M  3.8M  388M   1% /run
+/dev/sr0       iso9660  6.1G  6.1G     0 100% /cdrom
+/cow           overlay  2.0G  533M  1.4G  28% /
+tmpfs          tmpfs    2.0G  8.0K  2.0G   1% /dev/shm
+tmpfs          tmpfs    2.0G  3.8M  2.0G   1% /tmp
+none           tmpfs    1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+none           tmpfs    1.0M     0  1.0M   0% /run/credentials/systemd-resolved.service
+tmpfs          tmpfs    392M  140K  391M   1% /run/user/1000
+[код 0]
+$ whoami
+ubuntu
+[код 0]
+$ ls -ld /home /etc /tmp /opt
+drwxr-xr-x  1 root root 680 Dec 21 11:44 /etc
+drwxr-xr-x  1 root root  80 Dec 21 11:20 /home
+drwxr-xr-x  2 root root   3 Aug 26 05:27 /opt
+drwxrwxrwt 15 root root 340 Dec 21 11:44 /tmp
+[код 0]
+$ lsblk -o NAME,FSTYPE,SIZE,MOUNTPOINT -e 7 | head -9
+NAME   FSTYPE  SIZE MOUNTPOINT
+sda              6G 
+├─sda1           1M 
+└─sda2 ext4      6G 
+sr0    iso9660   6G /cdrom
+[код 0]
+
+2/6. Пользователи, группа developers и проверка прав sudo
+$ sudo.ws groupadd developers
+
+[код 0]
+$ sudo.ws useradd -m -U -s /bin/bash alice
+
+[код 0]
+$ sudo.ws useradd -m -U -s /bin/bash bob
+
+[код 0]
+$ sudo.ws useradd -m -U -s /bin/bash eva
+
+[код 0]
+$ sudo.ws usermod -aG developers,sudo alice
+
+[код 0]
+$ sudo.ws usermod -aG developers bob
+
+[код 0]
+
+=== Сеанс Bash, ubuntu ===
+$ whoami
+ubuntu
+[код 0]
+$ id alice
+uid=1002(alice) gid=1003(alice) groups=1003(alice),27(sudo),1002(developers)
+[код 0]
+$ id -nG alice
+alice sudo developers
+[код 0]
+$ id bob
+uid=1003(bob) gid=1004(bob) groups=1004(bob),1002(developers)
+[код 0]
+$ id -nG bob
+bob developers
+[код 0]
+$ id eva
+uid=1004(eva) gid=1005(eva) groups=1005(eva)
+[код 0]
+$ id -nG eva
+eva
+[код 0]
+$ sudo.ws -l -U alice
+Matching Defaults entries for alice on ubuntu:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty
+
+User alice may run the following commands on ubuntu:
+    (ALL : ALL) ALL
+[код 0]
+$ sudo.ws -l -U alice /usr/bin/id
+/usr/bin/id
+[код 0]
+$ sudo.ws -l -U bob
+User bob is not allowed to run sudo on ubuntu.
+[код 0]
+$ sudo.ws -l -U bob /usr/bin/id
+
+[код 1]
+$ sudo.ws -l -U eva
+User eva is not allowed to run sudo on ubuntu.
+[код 0]
+$ sudo.ws -l -U eva /usr/bin/id
+
+[код 1]
+
+3/6. Владельцы и права /opt/project
+$ sudo.ws mkdir /opt/project
+
+[код 0]
+$ sudo.ws mkdir /opt/project/src /opt/project/logs /opt/project/public /opt/project/tmp
+
+[код 0]
+$ sudo.ws chmod 755 /opt/project /opt/project/public
+
+[код 0]
+$ sudo.ws chmod u=rwx,g=rwx,o=rx /opt/project/src
+
+[код 0]
+$ sudo.ws chmod 770 /opt/project/logs
+
+[код 0]
+$ sudo.ws chown root:root /opt/project/tmp
+
+[код 0]
+$ sudo.ws chmod 1777 /opt/project/tmp
+
+[код 0]
+$ sudo.ws chown alice:developers /opt/project/src /opt/project/logs /opt/project/public /opt/project
+
+[код 0]
+
+=== Сеанс Bash, ubuntu ===
+$ whoami
+ubuntu
+[код 0]
+$ cd /opt/project
+
+[код 0]
+$ ls -ld /opt/project src logs public tmp
+drwxr-xr-x 6 alice developers 120 Dec 21 11:47 /opt/project
+drwxrwx--- 2 alice developers  40 Dec 21 11:47 logs
+drwxr-xr-x 2 alice developers  40 Dec 21 11:47 public
+drwxrwxr-x 2 alice developers  40 Dec 21 11:47 src
+drwxrwxrwt 2 root  root        40 Dec 21 11:47 tmp
+[код 0]
+$ stat -c '%U %G %a %A' .
+alice developers 755 drwxr-xr-x
+[код 0]
+$ stat -c '%U %G %a %A' src
+alice developers 775 drwxrwxr-x
+[код 0]
+$ stat -c '%U %G %a %A' logs
+alice developers 770 drwxrwx---
+[код 0]
+$ stat -c '%U %G %a %A' public
+alice developers 755 drwxr-xr-x
+[код 0]
+$ stat -c '%U %G %a %A' tmp
+root root 1777 drwxrwxrwt
+[код 0]
+
+4.1. Просмотр, проход и создание файлов. Проверяю 36 операций
+
+=== Сеанс Bash, alice ===
+$ whoami
+alice
+[код 0]
+$ cd /opt/project
+
+[код 0]
+$ id
+uid=1002(alice) gid=1003(alice) groups=1003(alice),27(sudo),1002(developers)
+[код 0]
+$ ls -1 src
+
+[код 0]
+$ (cd src && pwd)
+/opt/project/src
+[код 0]
+$ touch src/check_alice.txt
+
+[код 0]
+$ ls -1 logs
+
+[код 0]
+$ (cd logs && pwd)
+/opt/project/logs
+[код 0]
+$ touch logs/check_alice.txt
+
+[код 0]
+$ ls -1 public
+
+[код 0]
+$ (cd public && pwd)
+/opt/project/public
+[код 0]
+$ touch public/check_alice.txt
+
+[код 0]
+$ ls -1 tmp
+
+[код 0]
+$ (cd tmp && pwd)
+/opt/project/tmp
+[код 0]
+$ touch tmp/check_alice.txt
+
+[код 0]
+
+=== Сеанс Bash, bob ===
+$ whoami
+bob
+[код 0]
+$ cd /opt/project
+
+[код 0]
+$ id
+uid=1003(bob) gid=1004(bob) groups=1004(bob),1002(developers)
+[код 0]
+$ ls -1 src
+check_alice.txt
+[код 0]
+$ (cd src && pwd)
+/opt/project/src
+[код 0]
+$ touch src/check_bob.txt
+
+[код 0]
+$ ls -1 logs
+check_alice.txt
+[код 0]
+$ (cd logs && pwd)
+/opt/project/logs
+[код 0]
+$ touch logs/check_bob.txt
+
+[код 0]
+$ ls -1 public
+check_alice.txt
+[код 0]
+$ (cd public && pwd)
+/opt/project/public
+[код 0]
+$ touch public/check_bob.txt
+touch: cannot touch 'public/check_bob.txt': Permission denied
+[код 1]
+$ ls -1 tmp
+check_alice.txt
+[код 0]
+$ (cd tmp && pwd)
+/opt/project/tmp
+[код 0]
+$ touch tmp/check_bob.txt
+
+[код 0]
+
+=== Сеанс Bash, eva ===
+$ whoami
+eva
+[код 0]
+$ cd /opt/project
+
+[код 0]
+$ id
+uid=1004(eva) gid=1005(eva) groups=1005(eva)
+[код 0]
+$ ls -1 src
+check_alice.txt
+check_bob.txt
+[код 0]
+$ (cd src && pwd)
+/opt/project/src
+[код 0]
+$ touch src/check_eva.txt
+touch: cannot touch 'src/check_eva.txt': Permission denied
+[код 1]
+$ ls -1 logs
+ls: cannot open directory 'logs': Permission denied
+[код 2]
+$ (cd logs && pwd)
+bash: cd: logs: Permission denied
+[код 1]
+$ touch logs/check_eva.txt
+touch: setting times of 'logs/check_eva.txt': Permission denied
+[код 1]
+$ ls -1 public
+check_alice.txt
+[код 0]
+$ (cd public && pwd)
+/opt/project/public
+[код 0]
+$ touch public/check_eva.txt
+touch: cannot touch 'public/check_eva.txt': Permission denied
+[код 1]
+$ ls -1 tmp
+check_alice.txt
+check_bob.txt
+[код 0]
+$ (cd tmp && pwd)
+/opt/project/tmp
+[код 0]
+$ touch tmp/check_eva.txt
+
+[код 0]
+
+4.2. Чтение и запись info.txt
+
+=== Сеанс Bash, alice ===
+$ whoami
+alice
+[код 0]
+$ cd /opt/project/public
+
+[код 0]
+$ set -C
+
+[код 0]
+$ echo "Project info" > info.txt
+
+[код 0]
+$ chmod 644 info.txt
+
+[код 0]
+$ echo "Owner: alice" >> info.txt
+
+[код 0]
+$ ls -l info.txt
+-rw-r--r-- 1 alice alice 26 Dec 21 11:47 info.txt
+[код 0]
+$ cat info.txt
+Project info
+Owner: alice
+[код 0]
+
+=== Сеанс Bash, bob ===
+$ whoami
+bob
+[код 0]
+$ cd /opt/project/public
+
+[код 0]
+$ cat info.txt
+Project info
+Owner: alice
+[код 0]
+$ echo "edit" >> info.txt
+bash: info.txt: Permission denied
+[код 1]
+$ cat info.txt
+Project info
+Owner: alice
+[код 0]
+
+=== Сеанс Bash, eva ===
+$ whoami
+eva
+[код 0]
+$ cd /opt/project/public
+
+[код 0]
+$ cat info.txt
+Project info
+Owner: alice
+[код 0]
+$ echo "edit" >> info.txt
+bash: info.txt: Permission denied
+[код 1]
+$ cat info.txt
+Project info
+Owner: alice
+[код 0]
+
+4.3. Сначала все попытки с чужими файлами, затем удаление своих
+
+=== Сеанс Bash, alice ===
+$ whoami
+alice
+[код 0]
+$ cd /opt/project/tmp
+
+[код 0]
+$ touch alice.txt
+
+[код 0]
+
+=== Сеанс Bash, bob ===
+$ whoami
+bob
+[код 0]
+$ cd /opt/project/tmp
+
+[код 0]
+$ touch bob.txt
+
+[код 0]
+
+=== Сеанс Bash, eva ===
+$ whoami
+eva
+[код 0]
+$ cd /opt/project/tmp
+
+[код 0]
+$ touch eva.txt
+
+[код 0]
+
+=== Сеанс Bash, alice ===
+$ whoami
+alice
+[код 0]
+$ cd /opt/project/tmp
+
+[код 0]
+$ ls -ld /tmp /opt/project/tmp
+drwxrwxrwt  2 root root 160 Dec 21 11:47 /opt/project/tmp
+drwxrwxrwt 15 root root 340 Dec 21 11:44 /tmp
+[код 0]
+$ stat -c '%a %A %U %G' /tmp
+1777 drwxrwxrwt root root
+[код 0]
+$ ls -l alice.txt bob.txt eva.txt
+-rw-rw-r-- 1 alice alice 0 Dec 21 11:47 alice.txt
+-rw-rw-r-- 1 bob   bob   0 Dec 21 11:47 bob.txt
+-rw-rw-r-- 1 eva   eva   0 Dec 21 11:47 eva.txt
+[код 0]
+$ rm -f bob.txt
+rm: cannot remove 'bob.txt': Operation not permitted
+[код 1]
+$ mv -f bob.txt moved_alice.txt
+mv: cannot move 'bob.txt' to 'moved_alice.txt': Operation not permitted
+[код 1]
+$ ls bob.txt
+bob.txt
+[код 0]
+
+=== Сеанс Bash, bob ===
+$ whoami
+bob
+[код 0]
+$ cd /opt/project/tmp
+
+[код 0]
+$ rm -f eva.txt
+rm: cannot remove 'eva.txt': Operation not permitted
+[код 1]
+$ mv -f eva.txt moved_bob.txt
+mv: cannot move 'eva.txt' to 'moved_bob.txt': Operation not permitted
+[код 1]
+$ ls eva.txt
+eva.txt
+[код 0]
+
+=== Сеанс Bash, eva ===
+$ whoami
+eva
+[код 0]
+$ cd /opt/project/tmp
+
+[код 0]
+$ rm -f alice.txt
+rm: cannot remove 'alice.txt': Operation not permitted
+[код 1]
+$ mv -f alice.txt moved_eva.txt
+mv: cannot move 'alice.txt' to 'moved_eva.txt': Operation not permitted
+[код 1]
+$ ls alice.txt
+alice.txt
+[код 0]
+
+=== Сеанс Bash, alice ===
+$ whoami
+alice
+[код 0]
+$ cd /opt/project/tmp
+
+[код 0]
+$ rm -v alice.txt
+removed 'alice.txt'
+[код 0]
+$ test ! -e alice.txt
+
+[код 0]
+
+=== Сеанс Bash, bob ===
+$ whoami
+bob
+[код 0]
+$ cd /opt/project/tmp
+
+[код 0]
+$ rm -v bob.txt
+removed 'bob.txt'
+[код 0]
+$ test ! -e bob.txt
+
+[код 0]
+
+=== Сеанс Bash, eva ===
+$ whoami
+eva
+[код 0]
+$ cd /opt/project/tmp
+
+[код 0]
+$ rm -v eva.txt
+removed 'eva.txt'
+[код 0]
+$ test ! -e eva.txt
+
+[код 0]
+
+5/6. Inode, жёсткая и символическая ссылки
+
+=== Сеанс Bash, alice ===
+$ whoami
+alice
+[код 0]
+$ cd /opt/project/src
+
+[код 0]
+$ set -C
+
+[код 0]
+$ echo "First line" > original.txt
+
+[код 0]
+$ ln original.txt hard.txt
+
+[код 0]
+$ ln -s original.txt soft.txt
+
+[код 0]
+$ ls -li original.txt hard.txt soft.txt
+21835 -rw-rw-r-- 2 alice alice 11 Dec 21 11:47 hard.txt
+21835 -rw-rw-r-- 2 alice alice 11 Dec 21 11:47 original.txt
+21836 lrwxrwxrwx 1 alice alice 12 Dec 21 11:47 soft.txt -> original.txt
+[код 0]
+$ stat -c '%n %i %h %F' original.txt hard.txt soft.txt
+original.txt 21835 2 regular file
+hard.txt 21835 2 regular file
+soft.txt 21836 1 symbolic link
+[код 0]
+$ whoami
+alice
+[код 0]
+$ echo "Second line" >> hard.txt
+
+[код 0]
+$ cat original.txt
+First line
+Second line
+[код 0]
+$ cat hard.txt
+First line
+Second line
+[код 0]
+$ cat soft.txt
+First line
+Second line
+[код 0]
+$ whoami
+alice
+[код 0]
+$ rm original.txt
+
+[код 0]
+$ cat hard.txt
+First line
+Second line
+[код 0]
+$ cat soft.txt
+cat: soft.txt: No such file or directory
+[код 1]
+$ ls -li hard.txt soft.txt
+21835 -rw-rw-r-- 1 alice alice 23 Dec 21 11:47 hard.txt
+21836 lrwxrwxrwx 1 alice alice 12 Dec 21 11:47 soft.txt -> original.txt
+[код 0]
+$ stat -c '%n %i %h %F' hard.txt
+hard.txt 21835 1 regular file
+[код 0]
+
+6/6. nano, cat, less, копирование, тип и размер
+
+=== Сеанс Bash, alice ===
+$ whoami
+alice
+[код 0]
+$ cd /opt/project/public
+
+[код 0]
+$ test ! -e example.txt && test ! -L example.txt
+
+[код 0]
+$ stty rows 10
+
+[код 0]
+$ nano -I example.txt
+$ stty rows 44
+
+[код 0]
+$ whoami
+alice
+[код 0]
+$ pwd
+/opt/project/public
+[код 0]
+Ввод: Linux file systems. Сохранение Ctrl+O, Enter. Выход Ctrl+X.
+$ cat example.txt
+Linux file systems
+[код 0]
+$ less -X example.txt
+Выход по q.
+$ whoami
+alice
+[код 0]
+$ mkdir work
+
+[код 0]
+$ cp example.txt work/
+
+[код 0]
+$ cd work
+
+[код 0]
+$ mv example.txt copy.txt
+
+[код 0]
+$ ls -l copy.txt
+-rw-rw-r-- 1 alice alice 19 Dec 21 11:47 copy.txt
+[код 0]
+$ rm copy.txt
+
+[код 0]
+$ cd ..
+
+[код 0]
+$ rmdir work
+
+[код 0]
+$ whoami
+alice
+[код 0]
+$ file example.txt
+example.txt: ASCII text
+[код 0]
+$ mv example.txt example.jpg
+
+[код 0]
+$ file example.jpg
+example.jpg: ASCII text
+[код 0]
+$ stat example.jpg
+File: example.jpg
+  size: 19        	Blocks: 8          IO Block: 4096   regular file
+Device: 0,29	Inode: 21841       Links: 1
+Access: (0664/-rw-rw-r--)  Uid: ( 1002/   alice)   Gid: ( 1003/   alice)
+Access: 2026-12-21 11:47:54.937267221 +0000
+Modify: 2026-12-21 11:47:54.596250013 +0000
+Change: 2026-12-21 11:47:54.932267023 +0000
+ Birth: 2026-12-21 11:47:54.595253683 +0000
+[код 0]
+$ stat -c '%s' example.jpg
+19
+[код 0]
+$ sudo.ws du -sh /opt/project
+12K	/opt/project
+[код 0]
